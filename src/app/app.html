@@ -260,9 +260,14 @@
         <!-- Cabeçalho do Card + Barra de Progresso Animada -->
         <div class="bg-green-50/70 border-b border-gray-200 px-5 sm:px-8 py-5">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">Pré-avaliação de Risco</h2>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">Pré-avaliação de Risco</h2>
+              <p class="mt-1 text-xs sm:text-sm text-gray-600">
+                Campos marcados com <span class="text-red-600 font-bold">*</span> são obrigatórios
+              </p>
+            </div>
             <span
-              class="text-xs sm:text-sm font-semibold text-[#1B5E20] bg-white px-2.5 py-1 rounded-full border border-green-200"
+              class="text-xs sm:text-sm font-semibold text-[#1B5E20] bg-white px-2.5 py-1 rounded-full border border-green-200 shrink-0"
             >
               {{ completedFieldsCount() }}/8
             </span>
@@ -289,12 +294,14 @@
                 for="nomeCliente"
                 class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
               >
-                Nome completo
+                Nome completo <span class="text-red-600" aria-hidden="true">*</span>
               </label>
               <div class="md:col-span-8">
                 <input
                   id="nomeCliente"
                   type="text"
+                  required
+                  aria-required="true"
                   autocomplete="name"
                   placeholder="Ex: Maria Cossa"
                   [value]="formData().nomeCliente"
@@ -315,12 +322,14 @@
                 for="telefoneWhatsapp"
                 class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
               >
-                Telefone / WhatsApp
+                Telefone / WhatsApp <span class="text-red-600" aria-hidden="true">*</span>
               </label>
               <div class="md:col-span-8">
                 <input
                   id="telefoneWhatsapp"
                   type="tel"
+                  required
+                  aria-required="true"
                   autocomplete="tel"
                   placeholder="Ex: 84 123 4567"
                   [value]="formData().telefoneWhatsapp"
@@ -339,9 +348,14 @@
             <div class="flex flex-col md:grid md:grid-cols-12 md:items-start gap-2 md:gap-4">
               <label
                 for="email"
-                class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
+                class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5 flex flex-wrap items-center gap-1.5"
               >
-                E-mail <span class="text-sm font-normal text-gray-500">(opcional)</span>
+                <span>E-mail</span>
+                <span
+                  class="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full"
+                >
+                  Opcional
+                </span>
               </label>
               <div class="md:col-span-8">
                 <input
@@ -373,11 +387,13 @@
               for="tipoNegocio"
               class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
             >
-              1. Tipo de negócio
+              1. Tipo de negócio <span class="text-red-600" aria-hidden="true">*</span>
             </label>
             <div class="md:col-span-8">
               <select
                 id="tipoNegocio"
+                required
+                aria-required="true"
                 [value]="formData().tipoNegocio"
                 (change)="updateField('tipoNegocio', $any($event.target).value)"
                 (blur)="markTouched('tipoNegocio')"
@@ -401,12 +417,14 @@
               for="localizacao"
               class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
             >
-              2. Localização
+              2. Localização <span class="text-red-600" aria-hidden="true">*</span>
             </label>
             <div class="md:col-span-8">
               <input
                 id="localizacao"
                 type="text"
+                required
+                aria-required="true"
                 placeholder="Ex: Maputo, Matola, Beira, Nampula..."
                 [value]="formData().localizacao"
                 (input)="updateField('localizacao', $any($event.target).value)"
@@ -426,12 +444,14 @@
               for="ativo"
               class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
             >
-              3. Ativo mais valioso
+              3. Ativo mais valioso <span class="text-red-600" aria-hidden="true">*</span>
             </label>
             <div class="md:col-span-8">
               <input
                 id="ativo"
                 type="text"
+                required
+                aria-required="true"
                 placeholder="Ex: Mercadorias, geleiras, máquinas, colheita..."
                 [value]="formData().ativo"
                 (input)="updateField('ativo', $any($event.target).value)"
@@ -452,10 +472,13 @@
               class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
             >
               4. Perda potencial (inundação, incêndio ou roubo)
+              <span class="text-red-600" aria-hidden="true">*</span>
             </label>
             <div class="md:col-span-8">
               <select
                 id="perdaPotencial"
+                required
+                aria-required="true"
                 [value]="formData().perdaPotencial"
                 (change)="updateField('perdaPotencial', $any($event.target).value)"
                 (blur)="markTouched('perdaPotencial')"
@@ -479,12 +502,14 @@
               for="historicoPerdas"
               class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
             >
-              5. Perdas nos últimos 2 anos
+              5. Perdas nos últimos 2 anos <span class="text-red-600" aria-hidden="true">*</span>
             </label>
             <div class="md:col-span-8">
               <input
                 id="historicoPerdas"
                 type="text"
+                required
+                aria-required="true"
                 placeholder="Ex: Nenhuma, chuva estragou stock, assalto..."
                 [value]="formData().historicoPerdas"
                 (input)="updateField('historicoPerdas', $any($event.target).value)"
@@ -505,10 +530,13 @@
               class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
             >
               6. Disposição de pagamento anual
+              <span class="text-red-600" aria-hidden="true">*</span>
             </label>
             <div class="md:col-span-8">
               <select
                 id="disposicaoPagamento"
+                required
+                aria-required="true"
                 [value]="formData().disposicaoPagamento"
                 (change)="updateField('disposicaoPagamento', $any($event.target).value)"
                 (blur)="markTouched('disposicaoPagamento')"
