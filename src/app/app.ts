@@ -14,7 +14,7 @@ type FieldName = keyof RiskAssessmentRequest;
   selector: 'app-root',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './app.component.html',
+  templateUrl: './app.html',
 })
 export class AppComponent {
   private readonly assessmentService = inject(RiskAssessmentService);
