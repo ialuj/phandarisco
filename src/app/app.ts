@@ -94,6 +94,21 @@ export class AppComponent {
   readonly submitError = signal<string | null>(null);
   readonly aiResult = signal<RiskAssessmentResponse | null>(null);
 
+  // Links de contacto comercial para seguradoras e corretoras
+  readonly whatsappPartnerUrl =
+    `https://wa.me/${environment.whatsappNumber}?text=` +
+    encodeURIComponent(
+      'Olá Phanda Risco! Represento uma seguradora/corretora e gostaria de saber como funciona a parceria para integração de pacotes e angariação de clientes.',
+    );
+
+  readonly emailPartnerUrl =
+    `mailto:${environment.contactEmail}?subject=` +
+    encodeURIComponent('Parceria Comercial — Phanda Risco') +
+    '&body=' +
+    encodeURIComponent(
+      'Olá equipa Phanda Tech Solutions,\n\nGostaria de receber a proposta comercial de parceria para integrar os nossos pacotes de seguros na plataforma Phanda Risco.\n\nEmpresa:\nNome:\nContacto:',
+    );
+
   // Validação em tempo real (computed signal)
   readonly errors = computed<Partial<Record<FieldName, string>>>(() => {
     const data = this.formData();
