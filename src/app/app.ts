@@ -14,7 +14,7 @@ type FieldName = keyof RiskAssessmentRequest;
   selector: 'app-root',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './app.html',
+  templateUrl: './app.component.html',
 })
 export class AppComponent {
   private readonly assessmentService = inject(RiskAssessmentService);
@@ -121,7 +121,7 @@ export class AppComponent {
       errs.tipoNegocio = 'Selecione o tipo do seu negócio.';
     }
     if (!data.localizacao.trim()) {
-      errs.localizacao = 'Informe o bairro ou mercado onde atua.';
+      errs.localizacao = 'Informe a cidade, bairro ou mercado onde atua.';
     } else if (data.localizacao.trim().length < 3) {
       errs.localizacao = 'Digite pelo menos 3 caracteres para a localização.';
     }
@@ -164,25 +164,48 @@ export class AppComponent {
   // Percentual para a barra de progresso animada (0% a 100%)
   readonly progressPercent = computed(() => Math.round((this.completedFieldsCount() / 8) * 100));
 
-  // Link dinâmico do WhatsApp com resumo pré-preenchido da avaliação
-  readonly whatsappResultUrl = computed(() => {
+  // Texto completo do formulário + resultado da IA (usado no WhatsApp e no E-mail)
+  private readonly assessmentSummaryText = computed(() => {
     const data = this.formData();
     const result = this.aiResult();
-    if (!result) return `https://wa.me/${environment.whatsappNumber}`;
+    if (!result) return '';
 
-    const mensagem = [
-      `Olá Phanda Risco! Sou ${data.nomeCliente} e fiz a avaliação gratuita no site:`,
-      `• Telefone/WhatsApp: ${data.telefoneWhatsapp}`,
-      `• Negócio: ${data.tipoNegocio}`,
+    return [
+      `Olá Phanda Risco! Sou ${data.nomeCliente} e fiz a pré-avaliação no site:`,
+      '',
+      `• Nome: ${data.nomeCliente}`,
+      `• Telefone / WhatsApp: ${data.telefoneWhatsapp}`,
+      `• E-mail: ${data.email.trim() || 'Não informado'}`,
+      `• Tipo de negócio: ${data.tipoNegocio}`,
       `• Localização: ${data.localizacao}`,
-      `• Ativo principal: ${data.ativo}`,
+      `• Ativo mais valioso: ${data.ativo}`,
       `• Perda potencial: ${data.perdaPotencial}`,
+      `• Perdas nos últimos 2 anos: ${data.historicoPerdas}`,
+      `• Disposição de pagamento anual: ${data.disposicaoPagamento}`,
+      '',
       `• Classificação de risco: ${result.classificacao.toUpperCase()}`,
       `• Recomendação: ${result.recomendacao}`,
-      'Gostaria de saber mais sobre opções de seguro adequadas.',
+      '',
+      'Gostaria de saber mais sobre as opções de proteção e seguro adequadas.',
     ].join('\n');
+  });
 
-    return `https://wa.me/${environment.whatsappNumber}?text=${encodeURIComponent(mensagem)}`;
+  // Link para enviar o conteúdo completo ao WhatsApp (258859388333)
+  readonly whatsappResultUrl = computed(() => {
+    const summary = this.assessmentSummaryText();
+    if (!summary) return `https://wa.me/${environment.whatsappNumber}`;
+    return `https://wa.me/${environment.whatsappNumber}?text=${encodeURIComponent(summary)}`;
+  });
+
+  // Link para enviar o conteúdo completo por E-mail (contato@phandatechsolutions.com)
+  readonly emailResultUrl = computed(() => {
+    const data = this.formData();
+    const result = this.aiResult();
+    if (!result) return `mailto:${environment.contactEmail}`;
+
+    const subject = `Pré-avaliação Phanda Risco — ${data.nomeCliente} (Risco ${result.classificacao.toUpperCase()})`;
+    const body = this.assessmentSummaryText();
+    return `mailto:${environment.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
 
   // Atualiza um campo do formulário e marca como tocado

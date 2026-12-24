@@ -1,14 +1,11 @@
 /**
  * Backend serverless do Phanda Risco via Google Apps Script + DeepSeek API.
- * Recebe POST do Angular, consulta o DeepSeek e grava os dados no Google Sheets.
- *
- * Colunas da aba "Avaliacoes" (A até L):
- * timestamp | nome_cliente | telefone_whatsapp | email | tipo_negocio |
- * localizacao | ativo | perda_potencial | historico_perdas |
- * disposicao_pagamento | classificacao_ia | recomendacao_ia
+ * Recebe POST do Angular, consulta o DeepSeek, grava no Google Sheets (colunas A até L)
+ * e envia notificação automática por e-mail para contato@phandatechsolutions.com.
  */
 
 const SHEET_NAME = 'Avaliacoes';
+const EMAIL_DESTINO = 'contato@phandatechsolutions.com';
 const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions';
 const DEEPSEEK_MODEL = 'deepseek-chat';
 
@@ -20,7 +17,7 @@ function doGet() {
 }
 
 /**
- * Recebe o envio do formulário Angular, chama a DeepSeek e grava na planilha.
+ * Recebe o envio do formulário Angular, chama a DeepSeek, grava na planilha e envia e-mail.
  */
 function doPost(e) {
   try {
@@ -52,7 +49,10 @@ function doPost(e) {
       aiOutput.recomendacao,
     ]);
 
-    // 3. Retorna o resultado para o frontend Angular
+    // 3. Envia e-mail automático para contato@phandatechsolutions.com
+    enviarEmailNotificacao(data, aiOutput);
+
+    // 4. Retorna o resultado para o frontend Angular
     return jsonResponse({
       status: 'success',
       classificacao: aiOutput.classificacao,
@@ -66,6 +66,57 @@ function doPost(e) {
         'Recebemos sua avaliação. Nossa equipe analisará seu perfil e responderá pelo WhatsApp.',
       message: err.toString(),
     });
+  }
+}
+
+/**
+ * Envia o resumo completo da avaliação para o e-mail da Phanda Tech Solutions.
+ */
+function enviarEmailNotificacao(data, aiOutput) {
+  try {
+    const telefoneLimpo = (data.telefoneWhatsapp || '').replace(/\D/g, '');
+    const linkWhatsappCliente = telefoneLimpo
+      ? `https://wa.me/${telefoneLimpo.startsWith('258') ? telefoneLimpo : '258' + telefoneLimpo}`
+      : 'Não informado';
+
+    const assunto = `[Phanda Risco] Nova pré-avaliação — ${data.nomeCliente || 'Cliente'} (Risco ${aiOutput.classificacao.toUpperCase()})`;
+
+    const corpo = [
+      'Nova pré-avaliação recebida no site Phanda Risco:',
+      '',
+      '=== DADOS DE CONTATO ===',
+      `Nome: ${data.nomeCliente || '-'}`,
+      `Telefone / WhatsApp: ${data.telefoneWhatsapp || '-'}`,
+      `Responder no WhatsApp: ${linkWhatsappCliente}`,
+      `E-mail: ${data.email || 'Não informado'}`,
+      '',
+      '=== DADOS DO NEGÓCIO ===',
+      `Tipo de negócio: ${data.tipoNegocio || '-'}`,
+      `Localização: ${data.localizacao || '-'}`,
+      `Ativo mais valioso: ${data.ativo || '-'}`,
+      `Perda potencial: ${data.perdaPotencial || '-'}`,
+      `Perdas nos últimos 2 anos: ${data.historicoPerdas || '-'}`,
+      `Disposição de pagamento anual: ${data.disposicaoPagamento || '-'}`,
+      '',
+      '=== ANÁLISE DA IA ===',
+      `Classificação de risco: ${aiOutput.classificacao.toUpperCase()}`,
+      `Recomendação: ${aiOutput.recomendacao}`,
+    ].join('\n');
+
+    const opcoesEmail = {
+      to: EMAIL_DESTINO,
+      subject: assunto,
+      body: corpo,
+      name: 'Phanda Risco',
+    };
+
+    if (data.email && data.email.trim()) {
+      opcoesEmail.replyTo = data.email.trim();
+    }
+
+    MailApp.sendEmail(opcoesEmail);
+  } catch (mailErr) {
+    Logger.log('Erro ao enviar e-mail: ' + mailErr.toString());
   }
 }
 
@@ -94,7 +145,7 @@ function chamarDeepSeek(data) {
       {
         role: 'system',
         content:
-          'Você é um assistente de avaliação de risco para pequenos negócios em Moçambique. Seja direto, prático e responda em português em no máximo 3 frases.',
+          'Você é um assistente de avaliação de risco para negócios e empresas em Moçambique. Seja direto, prático e responda em português em no máximo 3 frases.',
       },
       {
         role: 'user',
