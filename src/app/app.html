@@ -30,12 +30,45 @@
         class="hidden md:flex items-center gap-6 text-sm font-medium"
         aria-label="Navegação principal"
       >
-        <a href="#como-funciona" class="hover:text-green-200 transition-colors py-2"
-          >Como funciona</a
+        <a href="#como-funciona" class="hover:text-green-200 transition-colors py-2">
+          Como funciona
+        </a>
+        <a href="#avaliacao" class="hover:text-green-200 transition-colors py-2"> Pré-avaliação </a>
+        <a href="#parceiros" class="hover:text-green-200 transition-colors py-2">
+          Para Seguradoras
+        </a>
+        <a href="#contato" class="hover:text-green-200 transition-colors py-2"> Contato </a>
+      </nav>
+
+      <nav class="flex flex-col gap-2 mt-2">
+        <a
+          href="#como-funciona"
+          (click)="closeMenu()"
+          class="min-h-[44px] flex items-center px-3 rounded-lg hover:bg-green-800 text-base font-medium"
         >
-        <a href="#avaliacao" class="hover:text-green-200 transition-colors py-2">Pré-avaliação</a>
-        <!--<a href="#depoimentos" class="hover:text-green-200 transition-colors py-2">Clientes</a>-->
-        <a href="#contato" class="hover:text-green-200 transition-colors py-2">Contato</a>
+          Como funciona
+        </a>
+        <a
+          href="#avaliacao"
+          (click)="closeMenu()"
+          class="min-h-[44px] flex items-center px-3 rounded-lg hover:bg-green-800 text-base font-medium"
+        >
+          Fazer pré-avaliação
+        </a>
+        <a
+          href="#parceiros"
+          (click)="closeMenu()"
+          class="min-h-[44px] flex items-center px-3 rounded-lg hover:bg-green-800 text-base font-medium"
+        >
+          Para Seguradoras
+        </a>
+        <a
+          href="#contato"
+          (click)="closeMenu()"
+          class="min-h-[44px] flex items-center px-3 rounded-lg hover:bg-green-800 text-base font-medium"
+        >
+          Contato e WhatsApp
+        </a>
       </nav>
 
       <!-- CTA + Hambúrguer -->
