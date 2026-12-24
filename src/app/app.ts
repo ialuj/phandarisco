@@ -1,12 +1,239 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import {
+  RiskAssessmentRequest,
+  RiskAssessmentResponse,
+  RiskLevel,
+} from './models/risk-assessment.model';
+import { RiskAssessmentService } from './services/risk-assessment.service';
+import { environment } from '../environments/environment';
+
+type FieldName = keyof RiskAssessmentRequest;
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './app.html',
 })
-export class App {
-  protected readonly title = signal('phandarisco');
+export class AppComponent {
+  private readonly assessmentService = inject(RiskAssessmentService);
+
+  // Estado do menu hambúrguer mobile
+  readonly mobileMenuOpen = signal(false);
+
+  // Opções dos campos select
+  readonly tiposNegocio = ['Agricultura', 'Loja', 'Restaurante', 'Oficina', 'Outro'];
+
+  readonly faixasPerdaPotencial = [
+    'Menos de 10 mil MZN',
+    '10-50 mil MZN',
+    '50-100 mil MZN',
+    'Mais de 100 mil MZN',
+  ];
+
+  readonly faixasPagamentoAnual = [
+    'Menos de 500 MZN',
+    '500-1500 MZN',
+    '1500-3000 MZN',
+    'Mais de 3000 MZN',
+  ];
+
+  // Placeholders de prova social
+  readonly depoimentos = [
+    {
+      negocio: 'Mercearia no Mercado do Xipamanine',
+      nome: 'Em breve',
+      texto: 'Em breve',
+    },
+    {
+      negocio: 'Restaurante na Baixa de Maputo',
+      nome: 'Em breve',
+      texto: 'Em breve',
+    },
+    {
+      negocio: 'Oficina Auto na Matola',
+      nome: 'Em breve',
+      texto: 'Em breve',
+    },
+  ];
+
+  // Dados de contato vindos do environment
+  readonly whatsappDisplay = environment.whatsappDisplay;
+  readonly contactEmail = environment.contactEmail;
+
+  // Estado do formulário via Signals
+  readonly formData = signal<RiskAssessmentRequest>({
+    tipoNegocio: '',
+    localizacao: '',
+    ativo: '',
+    perdaPotencial: '',
+    historicoPerdas: '',
+    disposicaoPagamento: '',
+  });
+
+  // Controle de campos já tocados para exibir erros em tempo real sem poluir o início
+  readonly touched = signal<Record<FieldName, boolean>>({
+    tipoNegocio: false,
+    localizacao: false,
+    ativo: false,
+    perdaPotencial: false,
+    historicoPerdas: false,
+    disposicaoPagamento: false,
+  });
+
+  // Estados de requisição e resposta
+  readonly isSubmitting = signal(false);
+  readonly submitSuccess = signal(false);
+  readonly submitError = signal<string | null>(null);
+  readonly aiResult = signal<RiskAssessmentResponse | null>(null);
+
+  // Validação em tempo real (computed signal)
+  readonly errors = computed<Partial<Record<FieldName, string>>>(() => {
+    const data = this.formData();
+    const errs: Partial<Record<FieldName, string>> = {};
+
+    if (!data.tipoNegocio) {
+      errs.tipoNegocio = 'Selecione o tipo do seu negócio.';
+    }
+    if (!data.localizacao.trim()) {
+      errs.localizacao = 'Informe o bairro ou mercado onde atua.';
+    } else if (data.localizacao.trim().length < 3) {
+      errs.localizacao = 'Digite pelo menos 3 caracteres para a localização.';
+    }
+    if (!data.ativo.trim()) {
+      errs.ativo = 'Informe o bem mais valioso do negócio.';
+    } else if (data.ativo.trim().length < 3) {
+      errs.ativo = 'Descreva brevemente o ativo (mínimo 3 caracteres).';
+    }
+    if (!data.perdaPotencial) {
+      errs.perdaPotencial = 'Selecione o valor estimado da perda potencial.';
+    }
+    if (!data.historicoPerdas.trim()) {
+      errs.historicoPerdas =
+        'Informe se houve perdas nos últimos 2 anos (ex: "Nenhuma" ou "Roubo em 2025").';
+    }
+    if (!data.disposicaoPagamento) {
+      errs.disposicaoPagamento = 'Selecione quanto estaria disposto a pagar por ano.';
+    }
+
+    return errs;
+  });
+
+  readonly isFormValid = computed(() => Object.keys(this.errors()).length === 0);
+
+  // Conta quantos dos 6 campos já foram preenchidos corretamente
+  readonly completedFieldsCount = computed(() => {
+    const data = this.formData();
+    let count = 0;
+    if (data.tipoNegocio) count++;
+    if (data.localizacao.trim().length >= 3) count++;
+    if (data.ativo.trim().length >= 3) count++;
+    if (data.perdaPotencial) count++;
+    if (data.historicoPerdas.trim().length > 0) count++;
+    if (data.disposicaoPagamento) count++;
+    return count;
+  });
+
+  // Percentual para a barra de progresso animada (0% a 100%)
+  readonly progressPercent = computed(() => Math.round((this.completedFieldsCount() / 6) * 100));
+
+  // Link dinâmico do WhatsApp com resumo pré-preenchido da avaliação
+  readonly whatsappResultUrl = computed(() => {
+    const data = this.formData();
+    const result = this.aiResult();
+    if (!result) return `https://wa.me/${environment.whatsappNumber}`;
+
+    const mensagem = [
+      'Olá Phanda Risco! Fiz a avaliação gratuita no site:',
+      `• Negócio: ${data.tipoNegocio}`,
+      `• Localização: ${data.localizacao}`,
+      `• Ativo principal: ${data.ativo}`,
+      `• Perda potencial: ${data.perdaPotencial}`,
+      `• Classificação de risco: ${result.classificacao.toUpperCase()}`,
+      `• Recomendação: ${result.recomendacao}`,
+      'Gostaria de saber mais sobre opções de seguro adequadas.',
+    ].join('\n');
+
+    return `https://wa.me/${environment.whatsappNumber}?text=${encodeURIComponent(mensagem)}`;
+  });
+
+  // Atualiza um campo do formulário e marca como tocado
+  updateField(field: FieldName, value: string): void {
+    this.formData.update((current) => ({ ...current, [field]: value }));
+    this.touched.update((current) => ({ ...current, [field]: true }));
+  }
+
+  markTouched(field: FieldName): void {
+    this.touched.update((current) => ({ ...current, [field]: true }));
+  }
+
+  showError(field: FieldName): string | null {
+    return this.touched()[field] ? (this.errors()[field] ?? null) : null;
+  }
+
+  // Controle do drawer mobile
+  toggleMenu(): void {
+    this.mobileMenuOpen.update((open) => !open);
+  }
+
+  closeMenu(): void {
+    this.mobileMenuOpen.set(false);
+  }
+
+  // Classes visuais do badge conforme nível de risco
+  getRiskBadgeClasses(level: RiskLevel): string {
+    switch (level) {
+      case 'alto':
+        return 'bg-red-100 text-red-800 border-red-300';
+      case 'médio':
+        return 'bg-amber-100 text-amber-900 border-amber-300';
+      default:
+        return 'bg-green-100 text-green-800 border-green-300';
+    }
+  }
+
+  // Envio do formulário para o Google Apps Script
+  onSubmit(event: Event): void {
+    event.preventDefault();
+
+    // Marca todos os campos como tocados para revelar eventuais pendências
+    this.touched.set({
+      tipoNegocio: true,
+      localizacao: true,
+      ativo: true,
+      perdaPotencial: true,
+      historicoPerdas: true,
+      disposicaoPagamento: true,
+    });
+
+    if (!this.isFormValid() || this.isSubmitting()) {
+      return;
+    }
+
+    this.isSubmitting.set(true);
+    this.submitError.set(null);
+
+    this.assessmentService.submitAssessment(this.formData()).subscribe({
+      next: (res) => {
+        this.isSubmitting.set(false);
+        this.submitSuccess.set(true);
+        this.aiResult.set(res);
+
+        // Rola suavemente até o card de resultado da IA
+        setTimeout(() => {
+          document.getElementById('resultado-ia')?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+          });
+        }, 100);
+      },
+      error: () => {
+        this.isSubmitting.set(false);
+        this.submitError.set(
+          'Não foi possível enviar agora. Verifique a sua ligação à internet e tente novamente.',
+        );
+      },
+    });
+  }
 }
