@@ -1,6 +1,9 @@
 export type RiskLevel = 'baixo' | 'médio' | 'alto';
 
 export interface RiskAssessmentRequest {
+  nomeCliente: string;
+  telefoneWhatsapp: string;
+  email: string;
   tipoNegocio: string;
   localizacao: string;
   ativo: string;

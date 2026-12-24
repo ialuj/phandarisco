@@ -1,12 +1,27 @@
 /**
  * Backend serverless do Phanda Risco via Google Apps Script + DeepSeek API.
  * Recebe POST do Angular, consulta o DeepSeek e grava os dados no Google Sheets.
+ *
+ * Colunas da aba "Avaliacoes" (A até L):
+ * timestamp | nome_cliente | telefone_whatsapp | email | tipo_negocio |
+ * localizacao | ativo | perda_potencial | historico_perdas |
+ * disposicao_pagamento | classificacao_ia | recomendacao_ia
  */
 
 const SHEET_NAME = 'Avaliacoes';
 const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions';
 const DEEPSEEK_MODEL = 'deepseek-chat';
 
+/**
+ * Endpoint GET opcional para testar no navegador se a implantação pública está ativa.
+ */
+function doGet() {
+  return jsonResponse({ status: 'ok', service: 'Phanda Risco API' });
+}
+
+/**
+ * Recebe o envio do formulário Angular, chama a DeepSeek e grava na planilha.
+ */
 function doPost(e) {
   try {
     if (!e || !e.postData || !e.postData.contents) {
@@ -18,12 +33,15 @@ function doPost(e) {
     // 1. Consulta a DeepSeek API para classificar o risco e gerar recomendação
     const aiOutput = chamarDeepSeek(data);
 
-    // 2. Grava na planilha do Google Sheets
+    // 2. Grava na planilha do Google Sheets (colunas A até L)
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
 
     sheet.appendRow([
       new Date().toISOString(),
+      data.nomeCliente || '',
+      data.telefoneWhatsapp || '',
+      data.email || '',
       data.tipoNegocio || '',
       data.localizacao || '',
       data.ativo || '',

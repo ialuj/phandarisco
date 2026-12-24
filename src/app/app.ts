@@ -1,11 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RiskAssessmentService } from './services/risk-assessment.service';
 import {
   RiskAssessmentRequest,
   RiskAssessmentResponse,
   RiskLevel,
 } from './models/risk-assessment.model';
-import { RiskAssessmentService } from './services/risk-assessment.service';
 import { environment } from '../environments/environment';
 
 type FieldName = keyof RiskAssessmentRequest;
@@ -64,6 +64,9 @@ export class AppComponent {
 
   // Estado do formulário via Signals
   readonly formData = signal<RiskAssessmentRequest>({
+    nomeCliente: '',
+    telefoneWhatsapp: '',
+    email: '',
     tipoNegocio: '',
     localizacao: '',
     ativo: '',
@@ -72,8 +75,11 @@ export class AppComponent {
     disposicaoPagamento: '',
   });
 
-  // Controle de campos já tocados para exibir erros em tempo real sem poluir o início
+  // Controle de campos tocados para exibir erros em tempo real sem poluir o início
   readonly touched = signal<Record<FieldName, boolean>>({
+    nomeCliente: false,
+    telefoneWhatsapp: false,
+    email: false,
     tipoNegocio: false,
     localizacao: false,
     ativo: false,
@@ -92,6 +98,24 @@ export class AppComponent {
   readonly errors = computed<Partial<Record<FieldName, string>>>(() => {
     const data = this.formData();
     const errs: Partial<Record<FieldName, string>> = {};
+
+    if (!data.nomeCliente.trim()) {
+      errs.nomeCliente = 'Informe o seu nome.';
+    } else if (data.nomeCliente.trim().length < 2) {
+      errs.nomeCliente = 'Digite pelo menos 2 caracteres.';
+    }
+
+    const digits = data.telefoneWhatsapp.replace(/\D/g, '');
+    if (!data.telefoneWhatsapp.trim()) {
+      errs.telefoneWhatsapp = 'Informe o seu número de telefone ou WhatsApp.';
+    } else if (digits.length < 9) {
+      errs.telefoneWhatsapp = 'Digite um número válido (ex: 84 123 4567).';
+    }
+
+    // E-mail é opcional: só valida o formato se o cliente preencher
+    if (data.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) {
+      errs.email = 'Digite um e-mail válido ou deixe em branco.';
+    }
 
     if (!data.tipoNegocio) {
       errs.tipoNegocio = 'Selecione o tipo do seu negócio.';
@@ -122,10 +146,12 @@ export class AppComponent {
 
   readonly isFormValid = computed(() => Object.keys(this.errors()).length === 0);
 
-  // Conta quantos dos 6 campos já foram preenchidos corretamente
+  // Conta quantos dos 8 campos obrigatórios já foram preenchidos corretamente
   readonly completedFieldsCount = computed(() => {
     const data = this.formData();
     let count = 0;
+    if (data.nomeCliente.trim().length >= 2) count++;
+    if (data.telefoneWhatsapp.replace(/\D/g, '').length >= 9) count++;
     if (data.tipoNegocio) count++;
     if (data.localizacao.trim().length >= 3) count++;
     if (data.ativo.trim().length >= 3) count++;
@@ -136,7 +162,7 @@ export class AppComponent {
   });
 
   // Percentual para a barra de progresso animada (0% a 100%)
-  readonly progressPercent = computed(() => Math.round((this.completedFieldsCount() / 6) * 100));
+  readonly progressPercent = computed(() => Math.round((this.completedFieldsCount() / 8) * 100));
 
   // Link dinâmico do WhatsApp com resumo pré-preenchido da avaliação
   readonly whatsappResultUrl = computed(() => {
@@ -145,7 +171,8 @@ export class AppComponent {
     if (!result) return `https://wa.me/${environment.whatsappNumber}`;
 
     const mensagem = [
-      'Olá Phanda Risco! Fiz a avaliação gratuita no site:',
+      `Olá Phanda Risco! Sou ${data.nomeCliente} e fiz a avaliação gratuita no site:`,
+      `• Telefone/WhatsApp: ${data.telefoneWhatsapp}`,
       `• Negócio: ${data.tipoNegocio}`,
       `• Localização: ${data.localizacao}`,
       `• Ativo principal: ${data.ativo}`,
@@ -199,6 +226,9 @@ export class AppComponent {
 
     // Marca todos os campos como tocados para revelar eventuais pendências
     this.touched.set({
+      nomeCliente: true,
+      telefoneWhatsapp: true,
+      email: true,
       tipoNegocio: true,
       localizacao: true,
       ativo: true,
