@@ -33,8 +33,8 @@
         <a href="#como-funciona" class="hover:text-green-200 transition-colors py-2"
           >Como funciona</a
         >
-        <a href="#avaliacao" class="hover:text-green-200 transition-colors py-2">Avaliação</a>
-        <a href="#depoimentos" class="hover:text-green-200 transition-colors py-2">Clientes</a>
+        <a href="#avaliacao" class="hover:text-green-200 transition-colors py-2">Pré-avaliação</a>
+        <!--<a href="#depoimentos" class="hover:text-green-200 transition-colors py-2">Clientes</a>-->
         <a href="#contato" class="hover:text-green-200 transition-colors py-2">Contato</a>
       </nav>
 
@@ -44,7 +44,7 @@
           href="#avaliacao"
           class="inline-flex items-center justify-center min-h-[44px] px-3.5 sm:px-4 rounded-lg bg-[#E65100] hover:bg-[#BF360C] active:scale-95 text-white font-semibold text-xs sm:text-sm transition-all shadow-sm whitespace-nowrap"
         >
-          Avaliação gratuita
+          Avaliar risco
         </a>
 
         <button
@@ -131,15 +131,15 @@
             (click)="closeMenu()"
             class="min-h-[44px] flex items-center px-3 rounded-lg hover:bg-green-800 text-base font-medium"
           >
-            Fazer avaliação gratuita
+            Fazer pré-avaliação
           </a>
-          <a
+          <!--<a
             href="#depoimentos"
             (click)="closeMenu()"
             class="min-h-[44px] flex items-center px-3 rounded-lg hover:bg-green-800 text-base font-medium"
           >
             O que os clientes dizem
-          </a>
+          </a>-->
           <a
             href="#contato"
             (click)="closeMenu()"
@@ -150,7 +150,7 @@
         </nav>
 
         <div class="mt-auto pt-4 border-t border-green-700 text-xs text-green-100">
-          Phanda Tech Solutions — Maputo, Moçambique
+          Phanda Tech Solutions, SU, LDA — Moçambique
         </div>
       </aside>
     </div>
@@ -158,15 +158,13 @@
 
   <main id="topo" class="flex-1">
     <!-- 2. HERO SECTION -->
-    <section
-      class="relative overflow-hidden bg-gradient-to-br from-[#144718] via-[#1B5E20] to-[#2E7D32] text-white hero-pattern"
-    >
+    <section class="relative overflow-hidden bg-[#1B5E20] text-white hero-pattern">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 text-center">
         <span
           class="inline-flex items-center gap-2 px-3.5 py-1.5 mb-5 text-xs sm:text-sm font-semibold rounded-full bg-white/15 border border-white/20 text-green-50 animate-float"
         >
           <span class="w-2 h-2 rounded-full bg-[#E65100]"></span>
-          Gratuito para pequenos negócios em Maputo
+          Avaliação de risco para negócios em Moçambique
         </span>
 
         <h1
@@ -178,8 +176,8 @@
         <p
           class="mt-4 sm:mt-6 text-base sm:text-lg lg:text-xl text-green-100 max-w-2xl mx-auto leading-relaxed animate-fade-up-delay"
         >
-          Ajudamos pequenos comerciantes, restaurantes e agricultores de Maputo a descobrir os
-          riscos que enfrentam — gratuitamente.
+          Ajudamos comerciantes, restaurantes, agricultores, oficinas e empresas de todo o país a
+          identificar os riscos que enfrentam e escolher o seguro adequado.
         </p>
 
         <div class="mt-8 flex justify-center animate-fade-up-delay">
@@ -187,7 +185,7 @@
             href="#avaliacao"
             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[52px] px-8 py-3.5 rounded-xl bg-[#E65100] hover:bg-[#BF360C] active:scale-95 text-white font-bold text-base sm:text-lg shadow-lg transition-all animate-pulse-cta"
           >
-            <span>Começar avaliação gratuita</span>
+            <span>Começar pré-avaliação</span>
             <svg
               class="w-5 h-5"
               fill="none"
@@ -205,7 +203,7 @@
         <div
           class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-green-100/90"
         >
-          <span class="inline-flex items-center gap-1.5">✓ Sem compromisso</span>
+          <span class="inline-flex items-center gap-1.5">✓ Diagnóstico inicial rápido</span>
           <span class="inline-flex items-center gap-1.5">✓ Leva menos de 2 minutos</span>
           <span class="inline-flex items-center gap-1.5">✓ Apoio direto no WhatsApp</span>
         </div>
@@ -256,13 +254,13 @@
       </div>
     </section>
 
-    <!-- 3. FORMULÁRIO DE AVALIAÇÃO -->
+    <!-- 3. FORMULÁRIO DE PRÉ-AVALIAÇÃO -->
     <section id="avaliacao" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
       <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
         <!-- Cabeçalho do Card + Barra de Progresso Animada -->
         <div class="bg-green-50/70 border-b border-gray-200 px-5 sm:px-8 py-5">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">Avaliação Rápida de Risco</h2>
+            <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">Pré-avaliação de Risco</h2>
             <span
               class="text-xs sm:text-sm font-semibold text-[#1B5E20] bg-white px-2.5 py-1 rounded-full border border-green-200"
             >
@@ -409,7 +407,7 @@
               <input
                 id="localizacao"
                 type="text"
-                placeholder="Ex: Bairro Hulene, Mercado Zimpeto, Baixa..."
+                placeholder="Ex: Maputo, Matola, Beira, Nampula..."
                 [value]="formData().localizacao"
                 (input)="updateField('localizacao', $any($event.target).value)"
                 (blur)="markTouched('localizacao')"
@@ -578,7 +576,7 @@
                 </svg>
                 <span>A analisar os riscos do seu negócio...</span>
               } @else {
-                <span>Enviar avaliação</span>
+                <span>Enviar pré-avaliação</span>
               }
             </button>
           </div>
@@ -596,7 +594,9 @@
           <div
             class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-gray-200"
           >
-            <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">Resultado da sua Avaliação</h2>
+            <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">
+              Resultado da sua Pré-avaliação
+            </h2>
 
             <span
               class="inline-flex items-center self-start sm:self-auto px-3.5 py-1.5 rounded-full text-sm font-bold border uppercase"
@@ -640,7 +640,7 @@
         <div class="text-center mb-10">
           <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">O que os clientes dizem</h2>
           <p class="mt-2 text-sm sm:text-base text-gray-600">
-            Histórias reais de pequenos empreendedores em Maputo
+            Histórias reais de empresas e empreendedores em Moçambique
           </p>
         </div>
 
@@ -710,7 +710,7 @@
           rel="noopener noreferrer"
           class="font-semibold text-white underline underline-offset-2 hover:text-[#FFB74D] transition-colors py-1 inline-block"
         >
-          Phanda Tech Solutions, SU, LDA </a
+          Phanda Tech Solutions, SU, LDA</a
         >.
       </p>
     </div>
