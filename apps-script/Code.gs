@@ -13,7 +13,7 @@ const DEEPSEEK_MODEL = 'deepseek-chat';
  * Endpoint GET opcional para testar no navegador se a implantação pública está ativa.
  */
 function doGet() {
-  return jsonResponse({ status: 'ok', service: 'Phanda Risco API' });
+  return jsonResponse({ status: 'ok', version: 'v2-12-colunas' });
 }
 
 /**
