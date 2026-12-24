@@ -4,22 +4,23 @@
     <div
       class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2"
     >
+      <!-- Logótipo em suporte branco limpo para manter contraste das cores originais -->
       <a
         href="#topo"
-        class="flex items-center gap-2 font-bold text-lg sm:text-xl tracking-tight min-h-[44px]"
+        class="flex items-center gap-2.5 font-bold text-lg sm:text-xl tracking-tight min-h-[44px]"
         aria-label="Phanda Risco - Início"
       >
-        <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-          <svg
-            class="w-5 h-5 text-[#FFB74D]"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1 14l-3.5-3.5 1.41-1.41L11 13.17l4.59-4.59L17 10l-6 6z"
-            />
-          </svg>
+        <span
+          class="w-10 h-10 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 shadow-sm"
+        >
+          <img
+            src="logo-phanda-risco.png"
+            alt="Logótipo Phanda Risco"
+            width="32"
+            height="32"
+            loading="eager"
+            class="w-full h-full object-contain"
+          />
         </span>
         <span class="truncate">Phanda Risco</span>
       </a>
@@ -86,7 +87,19 @@
         class="relative ml-auto w-72 max-w-[85vw] bg-[#1B5E20] text-white h-full shadow-2xl p-5 flex flex-col gap-3 z-10 animate-fade-up"
       >
         <div class="flex items-center justify-between pb-3 border-b border-green-700">
-          <span class="font-bold text-lg">Phanda Risco</span>
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
+              <img
+                src="logo-phanda-risco.png"
+                alt="Phanda Risco"
+                width="28"
+                height="28"
+                class="w-full h-full object-contain"
+              />
+            </span>
+            <span class="font-bold text-lg">Phanda Risco</span>
+          </div>
+
           <button
             type="button"
             (click)="closeMenu()"
@@ -152,12 +165,12 @@
         <span
           class="inline-flex items-center gap-2 px-3.5 py-1.5 mb-5 text-xs sm:text-sm font-semibold rounded-full bg-white/15 border border-white/20 text-green-50 animate-float"
         >
-          <span class="w-2 h-2 rounded-full bg-[#FFB74D]"></span>
+          <span class="w-2 h-2 rounded-full bg-[#E65100]"></span>
           Gratuito para pequenos negócios em Maputo
         </span>
 
         <h1
-          class="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight animate-fade-up"
+          class="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight animate-fade-up"
         >
           Antes de comprar seguro, descubra quanto risco o seu negócio corre.
         </h1>
@@ -206,7 +219,7 @@
           class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex items-center gap-3.5 hover:-translate-y-0.5 transition-transform"
         >
           <span
-            class="w-10 h-10 rounded-full bg-green-50 text-[#1B5E20] font-extrabold flex items-center justify-center shrink-0"
+            class="w-10 h-10 rounded-full bg-green-50 text-[#1B5E20] font-bold flex items-center justify-center shrink-0"
             >1</span
           >
           <div>
@@ -219,7 +232,7 @@
           class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex items-center gap-3.5 hover:-translate-y-0.5 transition-transform"
         >
           <span
-            class="w-10 h-10 rounded-full bg-orange-50 text-[#E65100] font-extrabold flex items-center justify-center shrink-0"
+            class="w-10 h-10 rounded-full bg-orange-50 text-[#E65100] font-bold flex items-center justify-center shrink-0"
             >2</span
           >
           <div>
@@ -232,7 +245,7 @@
           class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex items-center gap-3.5 hover:-translate-y-0.5 transition-transform"
         >
           <span
-            class="w-10 h-10 rounded-full bg-green-50 text-[#1B5E20] font-extrabold flex items-center justify-center shrink-0"
+            class="w-10 h-10 rounded-full bg-green-50 text-[#1B5E20] font-bold flex items-center justify-center shrink-0"
             >3</span
           >
           <div>
@@ -622,7 +635,7 @@
     }
 
     <!-- 4. PROVA SOCIAL -->
-    <section id="depoimentos" class="bg-gray-100 py-14 sm:py-16 border-t border-gray-200">
+    <!--<section id="depoimentos" class="bg-gray-100 py-14 sm:py-16 border-t border-gray-200">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-10">
           <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">O que os clientes dizem</h2>
@@ -652,7 +665,7 @@
           }
         </div>
       </div>
-    </section>
+    </section>-->
   </main>
 
   <!-- 6. FOOTER -->
@@ -660,6 +673,17 @@
     <div
       class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center gap-4"
     >
+      <div class="bg-white rounded-xl p-2 shadow-sm">
+        <img
+          src="logo-phanda-risco.png"
+          alt="Logótipo Phanda Risco"
+          width="72"
+          height="72"
+          loading="lazy"
+          class="w-16 h-16 object-contain"
+        />
+      </div>
+
       <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-8">
         <a
           [href]="'https://wa.me/' + whatsappDisplay.replace('+', '').replace(/\s/g, '')"
@@ -679,7 +703,15 @@
       </div>
 
       <p class="text-sm text-green-100">
-        Phanda Risco é um serviço da Phanda Tech Solutions, SU, LDA.
+        Phanda Risco é um serviço da
+        <a
+          href="https://phandatechsolutions.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-semibold text-white underline underline-offset-2 hover:text-[#FFB74D] transition-colors py-1 inline-block"
+        >
+          Phanda Tech Solutions, SU, LDA </a
+        >.
       </p>
     </div>
   </footer>

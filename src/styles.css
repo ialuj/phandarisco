@@ -1,19 +1,39 @@
 @import 'tailwindcss';
 
+:root {
+  --brand-primary: #1b5e20;
+  --brand-primary-dark: #144718;
+  --brand-secondary: #e65100;
+  --brand-secondary-dark: #bf360c;
+  --brand-bg: #fafafa;
+  --brand-text: #212121;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family:
+      'Roboto',
       system-ui,
       -apple-system,
       BlinkMacSystemFont,
       'Segoe UI',
-      Roboto,
       Helvetica,
       Arial,
       sans-serif;
-    background-color: #fafafa;
-    color: #212121;
+    background-color: var(--brand-bg);
+    color: var(--brand-text);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family:
+      'Roboto',
+      system-ui,
+      -apple-system,
+      sans-serif;
+    font-weight: 700;
   }
 
   /* Evita zoom automático ao tocar nos campos no iOS */
@@ -24,13 +44,18 @@
   }
 }
 
-/* Textura sutil de fundo no Hero */
+/* Fundo verde com gradiente + textura sutil de pontos (sem conflito com o Tailwind) */
 .hero-pattern {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-color: #1b5e20;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(135deg, #144718 0%, #1b5e20 50%, #2e7d32 100%);
+  background-size:
+    24px 24px,
+    100% 100%;
 }
 
-/* Animação suave de entrada (de baixo para cima) */
+/* Animações suaves aceleradas por GPU */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -42,7 +67,6 @@
   }
 }
 
-/* Animação sutil de flutuação para o badge de destaque */
 @keyframes floatSlow {
   0%,
   100% {
@@ -53,7 +77,6 @@
   }
 }
 
-/* Pulso suave no botão principal para atrair atenção sem exageros */
 @keyframes pulseSoft {
   0%,
   100% {
@@ -80,7 +103,7 @@
   animation: pulseSoft 2.6s ease-in-out infinite;
 }
 
-/* Desativa animações automaticamente se o celular estiver em modo economia/acessibilidade */
+/* Respeita modo de economia de bateria / movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-fade-up-delay,
