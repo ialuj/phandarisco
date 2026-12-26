@@ -1,3 +1,5 @@
+import { SupportedLang } from '../i18n/translations';
+
 export type RiskLevel = 'baixo' | 'médio' | 'alto';
 
 export interface RiskAssessmentRequest {
@@ -10,10 +12,12 @@ export interface RiskAssessmentRequest {
   perdaPotencial: string;
   historicoPerdas: string;
   disposicaoPagamento: string;
+  idioma?: SupportedLang;
 }
 
 export interface RiskAssessmentResponse {
   status: 'success' | 'error';
+  codigoRef?: string;
   classificacao: RiskLevel;
   recomendacao: string;
   message?: string;

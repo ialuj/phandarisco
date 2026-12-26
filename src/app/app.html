@@ -4,18 +4,18 @@
     <div
       class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2"
     >
-      <!-- Logótipo em suporte branco limpo para manter contraste das cores originais -->
+      <!-- Logótipo -->
       <a
         href="#topo"
         class="flex items-center gap-2.5 font-bold text-lg sm:text-xl tracking-tight min-h-[44px]"
-        aria-label="Phanda Risco - Início"
+        aria-label="Phanda Risco"
       >
         <span
           class="w-10 h-10 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 shadow-sm"
         >
           <img
             src="logo-phanda-risco.png"
-            alt="Logótipo Phanda Risco"
+            alt="Phanda Risco"
             width="32"
             height="32"
             loading="eager"
@@ -25,28 +25,59 @@
         <span class="truncate">Phanda Risco</span>
       </a>
 
-      <!-- NAVEGAÇÃO DESKTOP (só aparece em telas >= 768px) -->
+      <!-- NAVEGAÇÃO DESKTOP -->
       <nav
         class="hidden md:flex items-center gap-6 text-sm font-medium"
         aria-label="Navegação principal"
       >
         <a href="#como-funciona" class="hover:text-green-200 transition-colors py-2">
-          Como funciona
+          {{ t().nav.howItWorks }}
         </a>
-        <a href="#avaliacao" class="hover:text-green-200 transition-colors py-2"> Pré-avaliação </a>
+        <a href="#avaliacao" class="hover:text-green-200 transition-colors py-2">
+          {{ t().nav.assessment }}
+        </a>
         <a href="#parceiros" class="hover:text-green-200 transition-colors py-2">
-          Para Seguradoras
+          {{ t().nav.partners }}
         </a>
-        <a href="#contato" class="hover:text-green-200 transition-colors py-2"> Contato </a>
+        <a href="#contato" class="hover:text-green-200 transition-colors py-2">
+          {{ t().nav.contact }}
+        </a>
       </nav>
 
-      <!-- CTA + Botão Hambúrguer (hambúrguer só aparece no mobile) -->
+      <!-- Seletor PT/EN + CTA + Hambúrguer -->
       <div class="flex items-center gap-2">
+        <div
+          class="inline-flex items-center rounded-lg bg-white/10 border border-white/20 p-0.5 text-xs font-bold"
+          role="group"
+          aria-label="Language"
+        >
+          <button
+            type="button"
+            (click)="i18n.setLang('pt')"
+            class="px-2 py-1 rounded-md transition-colors min-h-[34px]"
+            [class.bg-white]="i18n.lang() === 'pt'"
+            [class.text-[#1B5E20]]="i18n.lang() === 'pt'"
+            [class.text-white]="i18n.lang() !== 'pt'"
+          >
+            PT
+          </button>
+          <button
+            type="button"
+            (click)="i18n.setLang('en')"
+            class="px-2 py-1 rounded-md transition-colors min-h-[34px]"
+            [class.bg-white]="i18n.lang() === 'en'"
+            [class.text-[#1B5E20]]="i18n.lang() === 'en'"
+            [class.text-white]="i18n.lang() !== 'en'"
+          >
+            EN
+          </button>
+        </div>
+
         <a
           href="#avaliacao"
-          class="inline-flex items-center justify-center min-h-[44px] px-3.5 sm:px-4 rounded-lg bg-[#E65100] hover:bg-[#BF360C] active:scale-95 text-white font-semibold text-xs sm:text-sm transition-all shadow-sm whitespace-nowrap"
+          class="hidden sm:inline-flex items-center justify-center min-h-[44px] px-3.5 sm:px-4 rounded-lg bg-[#E65100] hover:bg-[#BF360C] active:scale-95 text-white font-semibold text-xs sm:text-sm transition-all shadow-sm whitespace-nowrap"
         >
-          Avaliar risco
+          {{ t().nav.cta }}
         </a>
 
         <button
@@ -54,7 +85,7 @@
           (click)="toggleMenu()"
           class="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-white"
           [attr.aria-expanded]="mobileMenuOpen()"
-          aria-label="Abrir menu de navegação"
+          [attr.aria-label]="t().nav.openMenu"
         >
           <svg
             class="w-6 h-6"
@@ -71,7 +102,7 @@
     </div>
   </header>
 
-  <!-- NAVEGAÇÃO MOBILE — DRAWER LATERAL (só abre no celular ao clicar no hambúrguer) -->
+  <!-- NAVEGAÇÃO MOBILE — DRAWER LATERAL -->
   @if (mobileMenuOpen()) {
     <div
       class="fixed inset-0 z-50 md:hidden flex"
@@ -106,7 +137,7 @@
             type="button"
             (click)="closeMenu()"
             class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg hover:bg-green-800"
-            aria-label="Fechar menu"
+            [attr.aria-label]="t().nav.closeMenu"
           >
             <svg
               class="w-6 h-6"
@@ -126,33 +157,33 @@
             (click)="closeMenu()"
             class="min-h-[44px] flex items-center px-3 rounded-lg hover:bg-green-800 text-base font-medium"
           >
-            Como funciona
+            {{ t().nav.howItWorks }}
           </a>
           <a
             href="#avaliacao"
             (click)="closeMenu()"
             class="min-h-[44px] flex items-center px-3 rounded-lg hover:bg-green-800 text-base font-medium"
           >
-            Fazer pré-avaliação
+            {{ t().nav.assessmentMobile }}
           </a>
           <a
             href="#parceiros"
             (click)="closeMenu()"
             class="min-h-[44px] flex items-center px-3 rounded-lg hover:bg-green-800 text-base font-medium"
           >
-            Para Seguradoras
+            {{ t().nav.partners }}
           </a>
           <a
             href="#contato"
             (click)="closeMenu()"
             class="min-h-[44px] flex items-center px-3 rounded-lg hover:bg-green-800 text-base font-medium"
           >
-            Contato e WhatsApp
+            {{ t().nav.contactMobile }}
           </a>
         </nav>
 
         <div class="mt-auto pt-4 border-t border-green-700 text-xs text-green-100">
-          Phanda Tech Solutions, SU, LDA — Moçambique
+          {{ t().footer.drawerFooter }}
         </div>
       </aside>
     </div>
@@ -166,20 +197,19 @@
           class="inline-flex items-center gap-2 px-3.5 py-1.5 mb-5 text-xs sm:text-sm font-semibold rounded-full bg-white/15 border border-white/20 text-green-50 animate-float"
         >
           <span class="w-2 h-2 rounded-full bg-[#E65100]"></span>
-          Avaliação de risco para negócios em Moçambique
+          {{ t().hero.badge }}
         </span>
 
         <h1
           class="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight animate-fade-up"
         >
-          Antes de comprar seguro, descubra quanto risco o seu negócio corre.
+          {{ t().hero.title }}
         </h1>
 
         <p
           class="mt-4 sm:mt-6 text-base sm:text-lg lg:text-xl text-green-100 max-w-2xl mx-auto leading-relaxed animate-fade-up-delay"
         >
-          Ajudamos comerciantes, restaurantes, agricultores, oficinas e empresas de todo o país a
-          identificar os riscos que enfrentam e escolher o seguro adequado.
+          {{ t().hero.subtitle }}
         </p>
 
         <div class="mt-8 flex justify-center animate-fade-up-delay">
@@ -187,7 +217,7 @@
             href="#avaliacao"
             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[52px] px-8 py-3.5 rounded-xl bg-[#E65100] hover:bg-[#BF360C] active:scale-95 text-white font-bold text-base sm:text-lg shadow-lg transition-all animate-pulse-cta"
           >
-            <span>Começar pré-avaliação</span>
+            <span>{{ t().hero.cta }}</span>
             <svg
               class="w-5 h-5"
               fill="none"
@@ -201,13 +231,12 @@
           </a>
         </div>
 
-        <!-- Selos rápidos de confiança -->
         <div
           class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-green-100/90"
         >
-          <span class="inline-flex items-center gap-1.5">✓ Diagnóstico inicial rápido</span>
-          <span class="inline-flex items-center gap-1.5">✓ Leva menos de 2 minutos</span>
-          <span class="inline-flex items-center gap-1.5">✓ Apoio direto no WhatsApp</span>
+          <span class="inline-flex items-center gap-1.5">{{ t().hero.trust1 }}</span>
+          <span class="inline-flex items-center gap-1.5">{{ t().hero.trust2 }}</span>
+          <span class="inline-flex items-center gap-1.5">{{ t().hero.trust3 }}</span>
         </div>
       </div>
     </section>
@@ -226,8 +255,8 @@
             >1</span
           >
           <div>
-            <h2 class="font-bold text-sm sm:text-base text-[#212121]">Preencha os dados</h2>
-            <p class="text-xs sm:text-sm text-gray-600">Simples, direto no celular.</p>
+            <h2 class="font-bold text-sm sm:text-base text-[#212121]">{{ t().steps.s1Title }}</h2>
+            <p class="text-xs sm:text-sm text-gray-600">{{ t().steps.s1Desc }}</p>
           </div>
         </div>
 
@@ -239,8 +268,8 @@
             >2</span
           >
           <div>
-            <h2 class="font-bold text-sm sm:text-base text-[#212121]">Veja o seu nível de risco</h2>
-            <p class="text-xs sm:text-sm text-gray-600">Análise imediata com IA.</p>
+            <h2 class="font-bold text-sm sm:text-base text-[#212121]">{{ t().steps.s2Title }}</h2>
+            <p class="text-xs sm:text-sm text-gray-600">{{ t().steps.s2Desc }}</p>
           </div>
         </div>
 
@@ -252,8 +281,8 @@
             >3</span
           >
           <div>
-            <h2 class="font-bold text-sm sm:text-base text-[#212121]">Receba orientação</h2>
-            <p class="text-xs sm:text-sm text-gray-600">Fale conosco pelo WhatsApp.</p>
+            <h2 class="font-bold text-sm sm:text-base text-[#212121]">{{ t().steps.s3Title }}</h2>
+            <p class="text-xs sm:text-sm text-gray-600">{{ t().steps.s3Desc }}</p>
           </div>
         </div>
       </div>
@@ -265,13 +294,14 @@
       class="scroll-mt-16 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16"
     >
       <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
-        <!-- Cabeçalho do Card + Barra de Progresso Animada -->
         <div class="bg-green-50/70 border-b border-gray-200 px-5 sm:px-8 py-5">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">Pré-avaliação de Risco</h2>
+              <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">{{ t().form.title }}</h2>
               <p class="mt-1 text-xs sm:text-sm text-gray-600">
-                Campos marcados com <span class="text-red-600 font-bold">*</span> são obrigatórios
+                {{ t().form.requiredNotePrefix }}
+                <span class="text-red-600 font-bold">*</span>
+                {{ t().form.requiredNoteSuffix }}
               </p>
             </div>
             <span
@@ -293,7 +323,7 @@
           <!-- DADOS DE CONTATO -->
           <div class="pb-5 border-b border-gray-200 space-y-5">
             <h3 class="text-sm font-bold uppercase tracking-wide text-[#1B5E20]">
-              Seus dados de contato
+              {{ t().form.contactHeading }}
             </h3>
 
             <!-- Nome do Cliente -->
@@ -302,7 +332,8 @@
                 for="nomeCliente"
                 class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
               >
-                Nome completo <span class="text-red-600" aria-hidden="true">*</span>
+                {{ t().form.fields.nomeCliente.label }}
+                <span class="text-red-600" aria-hidden="true">*</span>
               </label>
               <div class="md:col-span-8">
                 <input
@@ -311,7 +342,7 @@
                   required
                   aria-required="true"
                   autocomplete="name"
-                  placeholder="Ex: Maria Cossa"
+                  [placeholder]="t().form.fields.nomeCliente.placeholder"
                   [value]="formData().nomeCliente"
                   (input)="updateField('nomeCliente', $any($event.target).value)"
                   (blur)="markTouched('nomeCliente')"
@@ -330,7 +361,8 @@
                 for="telefoneWhatsapp"
                 class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
               >
-                Telefone / WhatsApp <span class="text-red-600" aria-hidden="true">*</span>
+                {{ t().form.fields.telefoneWhatsapp.label }}
+                <span class="text-red-600" aria-hidden="true">*</span>
               </label>
               <div class="md:col-span-8">
                 <input
@@ -339,7 +371,7 @@
                   required
                   aria-required="true"
                   autocomplete="tel"
-                  placeholder="Ex: 84 123 4567"
+                  [placeholder]="t().form.fields.telefoneWhatsapp.placeholder"
                   [value]="formData().telefoneWhatsapp"
                   (input)="updateField('telefoneWhatsapp', $any($event.target).value)"
                   (blur)="markTouched('telefoneWhatsapp')"
@@ -358,11 +390,11 @@
                 for="email"
                 class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5 flex flex-wrap items-center gap-1.5"
               >
-                <span>E-mail</span>
+                <span>{{ t().form.fields.email.label }}</span>
                 <span
                   class="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full"
                 >
-                  Opcional
+                  {{ t().form.optionalTag }}
                 </span>
               </label>
               <div class="md:col-span-8">
@@ -370,7 +402,7 @@
                   id="email"
                   type="email"
                   autocomplete="email"
-                  placeholder="Ex: nome@email.com"
+                  [placeholder]="t().form.fields.email.placeholder"
                   [value]="formData().email"
                   (input)="updateField('email', $any($event.target).value)"
                   (blur)="markTouched('email')"
@@ -386,7 +418,7 @@
 
           <!-- DADOS DO NEGÓCIO -->
           <h3 class="text-sm font-bold uppercase tracking-wide text-[#1B5E20]">
-            Sobre o seu negócio
+            {{ t().form.businessHeading }}
           </h3>
 
           <!-- Pergunta 1 -->
@@ -395,7 +427,8 @@
               for="tipoNegocio"
               class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
             >
-              1. Tipo de negócio <span class="text-red-600" aria-hidden="true">*</span>
+              {{ t().form.fields.tipoNegocio.label }}
+              <span class="text-red-600" aria-hidden="true">*</span>
             </label>
             <div class="md:col-span-8">
               <select
@@ -408,9 +441,9 @@
                 class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-gray-300 bg-white text-[#212121] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1B5E20] focus:border-[#1B5E20]"
                 [class.border-red-500]="showError('tipoNegocio')"
               >
-                <option value="" disabled>Selecione uma opção...</option>
-                @for (tipo of tiposNegocio; track tipo) {
-                  <option [value]="tipo">{{ tipo }}</option>
+                <option value="" disabled>{{ t().form.selectPlaceholder }}</option>
+                @for (tipo of tiposNegocio(); track tipo.value) {
+                  <option [value]="tipo.value">{{ tipo.label }}</option>
                 }
               </select>
               @if (showError('tipoNegocio'); as err) {
@@ -425,7 +458,8 @@
               for="localizacao"
               class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
             >
-              2. Localização <span class="text-red-600" aria-hidden="true">*</span>
+              {{ t().form.fields.localizacao.label }}
+              <span class="text-red-600" aria-hidden="true">*</span>
             </label>
             <div class="md:col-span-8">
               <input
@@ -433,7 +467,7 @@
                 type="text"
                 required
                 aria-required="true"
-                placeholder="Ex: Maputo, Matola, Beira, Nampula..."
+                [placeholder]="t().form.fields.localizacao.placeholder"
                 [value]="formData().localizacao"
                 (input)="updateField('localizacao', $any($event.target).value)"
                 (blur)="markTouched('localizacao')"
@@ -452,7 +486,8 @@
               for="ativo"
               class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
             >
-              3. Ativo mais valioso <span class="text-red-600" aria-hidden="true">*</span>
+              {{ t().form.fields.ativo.label }}
+              <span class="text-red-600" aria-hidden="true">*</span>
             </label>
             <div class="md:col-span-8">
               <input
@@ -460,7 +495,7 @@
                 type="text"
                 required
                 aria-required="true"
-                placeholder="Ex: Mercadorias, geleiras, máquinas, colheita..."
+                [placeholder]="t().form.fields.ativo.placeholder"
                 [value]="formData().ativo"
                 (input)="updateField('ativo', $any($event.target).value)"
                 (blur)="markTouched('ativo')"
@@ -479,7 +514,7 @@
               for="perdaPotencial"
               class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
             >
-              4. Perda potencial (inundação, incêndio ou roubo)
+              {{ t().form.fields.perdaPotencial.label }}
               <span class="text-red-600" aria-hidden="true">*</span>
             </label>
             <div class="md:col-span-8">
@@ -493,9 +528,9 @@
                 class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-gray-300 bg-white text-[#212121] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1B5E20] focus:border-[#1B5E20]"
                 [class.border-red-500]="showError('perdaPotencial')"
               >
-                <option value="" disabled>Selecione o valor estimado...</option>
-                @for (faixa of faixasPerdaPotencial; track faixa) {
-                  <option [value]="faixa">{{ faixa }}</option>
+                <option value="" disabled>{{ t().form.selectValuePlaceholder }}</option>
+                @for (faixa of faixasPerdaPotencial(); track faixa.value) {
+                  <option [value]="faixa.value">{{ faixa.label }}</option>
                 }
               </select>
               @if (showError('perdaPotencial'); as err) {
@@ -510,7 +545,8 @@
               for="historicoPerdas"
               class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
             >
-              5. Perdas nos últimos 2 anos <span class="text-red-600" aria-hidden="true">*</span>
+              {{ t().form.fields.historicoPerdas.label }}
+              <span class="text-red-600" aria-hidden="true">*</span>
             </label>
             <div class="md:col-span-8">
               <input
@@ -518,7 +554,7 @@
                 type="text"
                 required
                 aria-required="true"
-                placeholder="Ex: Nenhuma, chuva estragou stock, assalto..."
+                [placeholder]="t().form.fields.historicoPerdas.placeholder"
                 [value]="formData().historicoPerdas"
                 (input)="updateField('historicoPerdas', $any($event.target).value)"
                 (blur)="markTouched('historicoPerdas')"
@@ -537,7 +573,7 @@
               for="disposicaoPagamento"
               class="md:col-span-4 text-base font-semibold text-[#212121] md:pt-2.5"
             >
-              6. Disposição de pagamento anual
+              {{ t().form.fields.disposicaoPagamento.label }}
               <span class="text-red-600" aria-hidden="true">*</span>
             </label>
             <div class="md:col-span-8">
@@ -551,9 +587,9 @@
                 class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-gray-300 bg-white text-[#212121] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1B5E20] focus:border-[#1B5E20]"
                 [class.border-red-500]="showError('disposicaoPagamento')"
               >
-                <option value="" disabled>Selecione uma faixa anual...</option>
-                @for (valor of faixasPagamentoAnual; track valor) {
-                  <option [value]="valor">{{ valor }}</option>
+                <option value="" disabled>{{ t().form.selectAnnualPlaceholder }}</option>
+                @for (valor of faixasPagamentoAnual(); track valor.value) {
+                  <option [value]="valor.value">{{ valor.label }}</option>
                 }
               </select>
               @if (showError('disposicaoPagamento'); as err) {
@@ -578,7 +614,7 @@
               class="p-4 rounded-lg bg-green-50 border border-green-300 text-[#1B5E20] text-base font-medium animate-fade-up"
               role="status"
             >
-              Recebemos seus dados. Entraremos em contato pelo WhatsApp em até 24 horas.
+              {{ t().form.successMsg }}
             </div>
           }
 
@@ -610,9 +646,9 @@
                     d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
                   ></path>
                 </svg>
-                <span>A analisar os riscos do seu negócio...</span>
+                <span>{{ t().form.submitLoading }}</span>
               } @else {
-                <span>Enviar pré-avaliação</span>
+                <span>{{ t().form.submitIdle }}</span>
               }
             </button>
           </div>
@@ -630,15 +666,18 @@
           <div
             class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-gray-200"
           >
-            <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">
-              Resultado da sua Pré-avaliação
-            </h2>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">{{ t().result.title }}</h2>
+              @if (resultado.codigoRef) {
+                <p class="text-xs text-gray-500 mt-0.5">Ref: {{ resultado.codigoRef }}</p>
+              }
+            </div>
 
             <span
               class="inline-flex items-center self-start sm:self-auto px-3.5 py-1.5 rounded-full text-sm font-bold border uppercase"
               [ngClass]="getRiskBadgeClasses(resultado.classificacao)"
             >
-              Risco {{ resultado.classificacao }}
+              {{ t().result.riskPrefix }} {{ t().result.levels[resultado.classificacao] }}
             </span>
           </div>
 
@@ -647,7 +686,6 @@
           </p>
 
           <div class="mt-6 flex flex-col sm:flex-row gap-3">
-            <!-- Enviar para o WhatsApp 258859388333 -->
             <a
               [href]="whatsappResultUrl()"
               target="_blank"
@@ -664,10 +702,9 @@
                   d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.78 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.14.14-.3.3-.13.59.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.14.46.12.63-.07.17-.19.72-.85.92-1.14.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.15.48.22.55.34.08.12.08.7-.16 1.38z"
                 />
               </svg>
-              <span>Enviar pelo WhatsApp</span>
+              <span>{{ t().result.sendWhatsapp }}</span>
             </a>
 
-            <!-- Enviar para o E-mail contato@phandatechsolutions.com -->
             <a
               [href]="emailResultUrl()"
               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[50px] px-6 py-3 rounded-xl bg-white hover:bg-green-50 active:scale-95 text-[#1B5E20] border-2 border-[#1B5E20] font-bold text-base shadow-sm transition-all"
@@ -686,45 +723,12 @@
                   d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
                 />
               </svg>
-              <span>Enviar por E-mail</span>
+              <span>{{ t().result.sendEmail }}</span>
             </a>
           </div>
         </div>
       </section>
     }
-
-    <!-- 4. PROVA SOCIAL -->
-    <!--<section id="depoimentos" class="bg-gray-100 py-14 sm:py-16 border-t border-gray-200">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-10">
-          <h2 class="text-xl sm:text-2xl font-bold text-[#1B5E20]">O que os clientes dizem</h2>
-          <p class="mt-2 text-sm sm:text-base text-gray-600">
-            Histórias reais de empresas e empreendedores em Moçambique
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          @for (item of depoimentos; track item.negocio) {
-            <article
-              class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 flex flex-col justify-between hover:-translate-y-1 hover:shadow-md transition-all"
-            >
-              <div>
-                <span class="text-3xl leading-none text-[#E65100]/40 font-serif" aria-hidden="true"
-                  >“</span
-                >
-                <p class="mt-1 text-base text-gray-500 italic">
-                  {{ item.texto }}
-                </p>
-              </div>
-              <div class="mt-5 pt-4 border-t border-gray-100">
-                <p class="font-semibold text-[#212121]">{{ item.nome }}</p>
-                <p class="text-sm text-gray-600">{{ item.negocio }}</p>
-              </div>
-            </article>
-          }
-        </div>
-      </div>
-    </section>-->
 
     <!-- SEÇÃO B2B: PARCERIA COM SEGURADORAS -->
     <section id="parceiros" class="scroll-mt-16 bg-white py-14 sm:py-16 border-t border-gray-200">
@@ -736,63 +740,50 @@
             <span
               class="inline-block px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-white/15 text-[#FFB74D]"
             >
-              Para Seguradoras e Corretoras
+              {{ t().partners.badge }}
             </span>
 
             <h2 class="mt-3 text-2xl sm:text-3xl font-bold leading-tight">
-              Receba clientes empresariais pré-qualificados e prontos para contratar seguro.
+              {{ t().partners.title }}
             </h2>
 
             <p class="mt-3 text-base text-green-100 leading-relaxed">
-              A Phanda Risco conecta a sua seguradora a comerciantes, restaurantes, oficinas,
-              agricultores e empresas em todo Moçambique que já passaram por triagem de risco e têm
-              orçamento definido.
+              {{ t().partners.subtitle }}
             </p>
           </div>
 
-          <!-- 3 pilares de valor para a seguradora -->
           <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="rounded-xl bg-white/10 border border-white/15 p-4">
-              <h3 class="font-bold text-base text-white">Leads com perfil completo</h3>
-              <p class="mt-1 text-sm text-green-100">
-                Receba dados de setor, localização, ativo principal, histórico de sinistros e
-                capacidade de pagamento anual.
-              </p>
+              <h3 class="font-bold text-base text-white">{{ t().partners.p1Title }}</h3>
+              <p class="mt-1 text-sm text-green-100">{{ t().partners.p1Desc }}</p>
             </div>
 
             <div class="rounded-xl bg-white/10 border border-white/15 p-4">
-              <h3 class="font-bold text-base text-white">Destaque dos seus pacotes</h3>
-              <p class="mt-1 text-sm text-green-100">
-                Integramos os seus produtos na nossa recomendação inteligente para sugerir o pacote
-                certo a cada perfil de risco.
-              </p>
+              <h3 class="font-bold text-base text-white">{{ t().partners.p2Title }}</h3>
+              <p class="mt-1 text-sm text-green-100">{{ t().partners.p2Desc }}</p>
             </div>
 
             <div class="rounded-xl bg-white/10 border border-white/15 p-4">
-              <h3 class="font-bold text-base text-white">Modelo por resultado</h3>
-              <p class="mt-1 text-sm text-green-100">
-                Parceria transparente baseada num percentual acordado apenas sobre cada apólice
-                efetivamente emitida.
-              </p>
+              <h3 class="font-bold text-base text-white">{{ t().partners.p3Title }}</h3>
+              <p class="mt-1 text-sm text-green-100">{{ t().partners.p3Desc }}</p>
             </div>
           </div>
 
-          <!-- CTAs B2B -->
           <div class="mt-8 flex flex-col sm:flex-row gap-3">
             <a
-              [href]="whatsappPartnerUrl"
+              [href]="whatsappPartnerUrl()"
               target="_blank"
               rel="noopener noreferrer"
               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-[#E65100] hover:bg-[#BF360C] active:scale-95 text-white font-bold text-base shadow-md transition-all"
             >
-              <span>Tornar-se seguradora parceira</span>
+              <span>{{ t().partners.ctaWhatsapp }}</span>
             </a>
 
             <a
-              [href]="emailPartnerUrl"
+              [href]="emailPartnerUrl()"
               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold text-base transition-all"
             >
-              <span>Solicitar proposta comercial</span>
+              <span>{{ t().partners.ctaEmail }}</span>
             </a>
           </div>
         </div>
@@ -808,7 +799,7 @@
       <div class="bg-white rounded-xl p-2 shadow-sm">
         <img
           src="logo-phanda-risco.png"
-          alt="Logótipo Phanda Risco"
+          alt="Phanda Risco"
           width="72"
           height="72"
           loading="lazy"
@@ -818,7 +809,7 @@
 
       <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-8">
         <a
-          [href]="'https://wa.me/' + whatsappDisplay.replace('+', '').replace(/\s/g, '')"
+          [href]="'https://wa.me/' + whatsappNumber"
           target="_blank"
           rel="noopener noreferrer"
           class="min-h-[44px] inline-flex items-center justify-center px-3 rounded-lg hover:bg-green-800 text-base font-medium transition-colors"
@@ -835,7 +826,7 @@
       </div>
 
       <p class="text-sm text-green-100">
-        Phanda Risco é um serviço da
+        {{ t().footer.serviceBy }}
         <a
           href="https://phandatechsolutions.com"
           target="_blank"

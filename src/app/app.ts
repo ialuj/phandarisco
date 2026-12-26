@@ -7,8 +7,9 @@ import {
   RiskLevel,
 } from './models/risk-assessment.model';
 import { environment } from '../environments/environment';
+import { I18nService } from './services/i18n.service';
 
-type FieldName = keyof RiskAssessmentRequest;
+type FieldName = Exclude<keyof RiskAssessmentRequest, 'idioma'>;
 
 @Component({
   selector: 'app-root',
@@ -18,52 +19,24 @@ type FieldName = keyof RiskAssessmentRequest;
 })
 export class AppComponent {
   private readonly assessmentService = inject(RiskAssessmentService);
+  readonly i18n = inject(I18nService);
+  readonly t = this.i18n.t;
 
   // Estado do menu hambúrguer mobile
   readonly mobileMenuOpen = signal(false);
 
-  // Opções dos campos select
-  readonly tiposNegocio = ['Agricultura', 'Loja', 'Restaurante', 'Oficina', 'Outro'];
-
-  readonly faixasPerdaPotencial = [
-    'Menos de 10 mil MZN',
-    '10-50 mil MZN',
-    '50-100 mil MZN',
-    'Mais de 100 mil MZN',
-  ];
-
-  readonly faixasPagamentoAnual = [
-    'Menos de 500 MZN',
-    '500-1500 MZN',
-    '1500-3000 MZN',
-    'Mais de 3000 MZN',
-  ];
-
-  // Placeholders de prova social
-  readonly depoimentos = [
-    {
-      negocio: 'Mercearia no Mercado do Xipamanine',
-      nome: 'Em breve',
-      texto: 'Em breve',
-    },
-    {
-      negocio: 'Restaurante na Baixa de Maputo',
-      nome: 'Em breve',
-      texto: 'Em breve',
-    },
-    {
-      negocio: 'Oficina Auto na Matola',
-      nome: 'Em breve',
-      texto: 'Em breve',
-    },
-  ];
+  // Opções dos campos select reativas ao idioma
+  readonly tiposNegocio = computed(() => this.t().form.options.tiposNegocio);
+  readonly faixasPerdaPotencial = computed(() => this.t().form.options.faixasPerda);
+  readonly faixasPagamentoAnual = computed(() => this.t().form.options.faixasPagamento);
 
   // Dados de contato vindos do environment
+  readonly whatsappNumber = environment.whatsappNumber;
   readonly whatsappDisplay = environment.whatsappDisplay;
   readonly contactEmail = environment.contactEmail;
 
   // Estado do formulário via Signals
-  readonly formData = signal<RiskAssessmentRequest>({
+  readonly formData = signal<Record<FieldName, string>>({
     nomeCliente: '',
     telefoneWhatsapp: '',
     email: '',
@@ -75,7 +48,7 @@ export class AppComponent {
     disposicaoPagamento: '',
   });
 
-  // Controle de campos tocados para exibir erros em tempo real sem poluir o início
+  // Controle de campos tocados para exibir erros em tempo real
   readonly touched = signal<Record<FieldName, boolean>>({
     nomeCliente: false,
     telefoneWhatsapp: false,
@@ -91,69 +64,68 @@ export class AppComponent {
   // Estados de requisição e resposta
   readonly isSubmitting = signal(false);
   readonly submitSuccess = signal(false);
-  readonly submitError = signal<string | null>(null);
+  private readonly hasSubmitError = signal(false);
+  readonly submitError = computed(() =>
+    this.hasSubmitError() ? this.t().form.errors.networkError : null,
+  );
   readonly aiResult = signal<RiskAssessmentResponse | null>(null);
 
-  // Links de contacto comercial para seguradoras e corretoras
-  readonly whatsappPartnerUrl =
-    `https://wa.me/${environment.whatsappNumber}?text=` +
-    encodeURIComponent(
-      'Olá Phanda Risco! Represento uma seguradora/corretora e gostaria de saber como funciona a parceria para integração de pacotes e angariação de clientes.',
-    );
+  // Links B2B reativos à troca de idioma
+  readonly whatsappPartnerUrl = computed(
+    () =>
+      `https://wa.me/${environment.whatsappNumber}?text=${encodeURIComponent(this.t().partners.whatsappText)}`,
+  );
 
-  readonly emailPartnerUrl =
-    `mailto:${environment.contactEmail}?subject=` +
-    encodeURIComponent('Parceria Comercial — Phanda Risco') +
-    '&body=' +
-    encodeURIComponent(
-      'Olá equipa Phanda Tech Solutions,\n\nGostaria de receber a proposta comercial de parceria para integrar os nossos pacotes de seguros na plataforma Phanda Risco.\n\nEmpresa:\nNome:\nContacto:',
-    );
+  readonly emailPartnerUrl = computed(
+    () =>
+      `mailto:${environment.contactEmail}?subject=${encodeURIComponent(this.t().partners.emailSubject)}&body=${encodeURIComponent(this.t().partners.emailBody)}`,
+  );
 
-  // Validação em tempo real (computed signal)
+  // Validação em tempo real no idioma ativo
   readonly errors = computed<Partial<Record<FieldName, string>>>(() => {
     const data = this.formData();
+    const errText = this.t().form.errors;
     const errs: Partial<Record<FieldName, string>> = {};
 
     if (!data.nomeCliente.trim()) {
-      errs.nomeCliente = 'Informe o seu nome.';
+      errs.nomeCliente = errText.nomeRequired;
     } else if (data.nomeCliente.trim().length < 2) {
-      errs.nomeCliente = 'Digite pelo menos 2 caracteres.';
+      errs.nomeCliente = errText.nomeMin;
     }
 
     const digits = data.telefoneWhatsapp.replace(/\D/g, '');
     if (!data.telefoneWhatsapp.trim()) {
-      errs.telefoneWhatsapp = 'Informe o seu número de telefone ou WhatsApp.';
+      errs.telefoneWhatsapp = errText.phoneRequired;
     } else if (digits.length < 9) {
-      errs.telefoneWhatsapp = 'Digite um número válido (ex: 84 123 4567).';
+      errs.telefoneWhatsapp = errText.phoneInvalid;
     }
 
-    // E-mail é opcional: só valida o formato se o cliente preencher
+    // E-mail é opcional: só valida se preenchido
     if (data.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) {
-      errs.email = 'Digite um e-mail válido ou deixe em branco.';
+      errs.email = errText.emailInvalid;
     }
 
     if (!data.tipoNegocio) {
-      errs.tipoNegocio = 'Selecione o tipo do seu negócio.';
+      errs.tipoNegocio = errText.tipoRequired;
     }
     if (!data.localizacao.trim()) {
-      errs.localizacao = 'Informe a cidade, bairro ou mercado onde atua.';
+      errs.localizacao = errText.localRequired;
     } else if (data.localizacao.trim().length < 3) {
-      errs.localizacao = 'Digite pelo menos 3 caracteres para a localização.';
+      errs.localizacao = errText.localMin;
     }
     if (!data.ativo.trim()) {
-      errs.ativo = 'Informe o bem mais valioso do negócio.';
+      errs.ativo = errText.ativoRequired;
     } else if (data.ativo.trim().length < 3) {
-      errs.ativo = 'Descreva brevemente o ativo (mínimo 3 caracteres).';
+      errs.ativo = errText.ativoMin;
     }
     if (!data.perdaPotencial) {
-      errs.perdaPotencial = 'Selecione o valor estimado da perda potencial.';
+      errs.perdaPotencial = errText.perdaRequired;
     }
     if (!data.historicoPerdas.trim()) {
-      errs.historicoPerdas =
-        'Informe se houve perdas nos últimos 2 anos (ex: "Nenhuma" ou "Roubo em 2025").';
+      errs.historicoPerdas = errText.historicoRequired;
     }
     if (!data.disposicaoPagamento) {
-      errs.disposicaoPagamento = 'Selecione quanto estaria disposto a pagar por ano.';
+      errs.disposicaoPagamento = errText.pagamentoRequired;
     }
 
     return errs;
@@ -161,7 +133,7 @@ export class AppComponent {
 
   readonly isFormValid = computed(() => Object.keys(this.errors()).length === 0);
 
-  // Conta quantos dos 8 campos obrigatórios já foram preenchidos corretamente
+  // Conta quantos dos 8 campos obrigatórios estão preenchidos corretamente
   readonly completedFieldsCount = computed(() => {
     const data = this.formData();
     let count = 0;
@@ -176,33 +148,41 @@ export class AppComponent {
     return count;
   });
 
-  // Percentual para a barra de progresso animada (0% a 100%)
+  // Percentual da barra de progresso (0% a 100%)
   readonly progressPercent = computed(() => Math.round((this.completedFieldsCount() / 8) * 100));
 
-  // Texto completo do formulário + resultado da IA (usado no WhatsApp e no E-mail)
+  // Texto completo do formulário + resultado da IA no idioma ativo
   private readonly assessmentSummaryText = computed(() => {
     const data = this.formData();
     const result = this.aiResult();
     if (!result) return '';
 
-    return [
-      `Olá Phanda Risco! Sou ${data.nomeCliente} e fiz a pré-avaliação no site:`,
+    const tr = this.t();
+    const fields = tr.form.fields;
+    const nivelLabel = tr.result.levels[result.classificacao].toUpperCase();
+    const intro = tr.result.summaryIntro.replace('{nome}', data.nomeCliente);
+
+    const lines = [
+      intro,
       '',
-      `• Nome: ${data.nomeCliente}`,
-      `• Telefone / WhatsApp: ${data.telefoneWhatsapp}`,
-      `• E-mail: ${data.email.trim() || 'Não informado'}`,
-      `• Tipo de negócio: ${data.tipoNegocio}`,
-      `• Localização: ${data.localizacao}`,
-      `• Ativo mais valioso: ${data.ativo}`,
-      `• Perda potencial: ${data.perdaPotencial}`,
-      `• Perdas nos últimos 2 anos: ${data.historicoPerdas}`,
-      `• Disposição de pagamento anual: ${data.disposicaoPagamento}`,
+      ...(result.codigoRef ? [`• Ref: ${result.codigoRef}`] : []),
+      `• ${fields.nomeCliente.label}: ${data.nomeCliente}`,
+      `• ${fields.telefoneWhatsapp.label}: ${data.telefoneWhatsapp}`,
+      `• ${fields.email.label}: ${data.email.trim() || tr.result.notProvided}`,
+      `• ${fields.tipoNegocio.label}: ${data.tipoNegocio}`,
+      `• ${fields.localizacao.label}: ${data.localizacao}`,
+      `• ${fields.ativo.label}: ${data.ativo}`,
+      `• ${fields.perdaPotencial.label}: ${data.perdaPotencial}`,
+      `• ${fields.historicoPerdas.label}: ${data.historicoPerdas}`,
+      `• ${fields.disposicaoPagamento.label}: ${data.disposicaoPagamento}`,
       '',
-      `• Classificação de risco: ${result.classificacao.toUpperCase()}`,
-      `• Recomendação: ${result.recomendacao}`,
+      `• ${tr.result.riskPrefix} ${nivelLabel}`,
+      `• ${result.recomendacao}`,
       '',
-      'Gostaria de saber mais sobre as opções de proteção e seguro adequadas.',
-    ].join('\n');
+      tr.result.summaryOutro,
+    ];
+
+    return lines.join('\n');
   });
 
   // Link para enviar o conteúdo completo ao WhatsApp (258859388333)
@@ -218,12 +198,15 @@ export class AppComponent {
     const result = this.aiResult();
     if (!result) return `mailto:${environment.contactEmail}`;
 
-    const subject = `Pré-avaliação Phanda Risco — ${data.nomeCliente} (Risco ${result.classificacao.toUpperCase()})`;
-    const body = this.assessmentSummaryText();
-    return `mailto:${environment.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const tr = this.t().result;
+    const nivelLabel = tr.levels[result.classificacao].toUpperCase();
+    const subject = tr.emailSubject
+      .replace('{nome}', data.nomeCliente)
+      .replace('{nivel}', nivelLabel);
+
+    return `mailto:${environment.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(this.assessmentSummaryText())}`;
   });
 
-  // Atualiza um campo do formulário e marca como tocado
   updateField(field: FieldName, value: string): void {
     this.formData.update((current) => ({ ...current, [field]: value }));
     this.touched.update((current) => ({ ...current, [field]: true }));
@@ -237,7 +220,6 @@ export class AppComponent {
     return this.touched()[field] ? (this.errors()[field] ?? null) : null;
   }
 
-  // Controle do drawer mobile
   toggleMenu(): void {
     this.mobileMenuOpen.update((open) => !open);
   }
@@ -246,7 +228,6 @@ export class AppComponent {
     this.mobileMenuOpen.set(false);
   }
 
-  // Classes visuais do badge conforme nível de risco
   getRiskBadgeClasses(level: RiskLevel): string {
     switch (level) {
       case 'alto':
@@ -258,11 +239,9 @@ export class AppComponent {
     }
   }
 
-  // Envio do formulário para o Google Apps Script
   onSubmit(event: Event): void {
     event.preventDefault();
 
-    // Marca todos os campos como tocados para revelar eventuais pendências
     this.touched.set({
       nomeCliente: true,
       telefoneWhatsapp: true,
@@ -280,15 +259,19 @@ export class AppComponent {
     }
 
     this.isSubmitting.set(true);
-    this.submitError.set(null);
+    this.hasSubmitError.set(false);
 
-    this.assessmentService.submitAssessment(this.formData()).subscribe({
+    const payload: RiskAssessmentRequest = {
+      ...this.formData(),
+      idioma: this.i18n.lang(),
+    };
+
+    this.assessmentService.submitAssessment(payload).subscribe({
       next: (res) => {
         this.isSubmitting.set(false);
         this.submitSuccess.set(true);
         this.aiResult.set(res);
 
-        // Rola suavemente até o card de resultado da IA
         setTimeout(() => {
           document.getElementById('resultado-ia')?.scrollIntoView({
             behavior: 'smooth',
@@ -298,9 +281,7 @@ export class AppComponent {
       },
       error: () => {
         this.isSubmitting.set(false);
-        this.submitError.set(
-          'Não foi possível enviar agora. Verifique a sua ligação à internet e tente novamente.',
-        );
+        this.hasSubmitError.set(true);
       },
     });
   }
